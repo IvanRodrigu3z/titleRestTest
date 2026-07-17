@@ -1,0 +1,9 @@
+target/
+.git
+.idea
+.vscode
+*.md
+.postman
+.github
+**/application-local.yml
+.env

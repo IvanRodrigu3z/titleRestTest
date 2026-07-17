@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: items-postgres
+    environment:
+      POSTGRES_DB: itemsdb
+      POSTGRES_USER: items
+      POSTGRES_PASSWORD: items
+    ports:
+      # Host 5433 avoids conflict with local PostgreSQL on 5432
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U items -d itemsdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - items-net
+
+  items-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: items-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: itemsdb
+      DB_USER: items
+      DB_PASSWORD: items
+      JWT_SECRET: docker-dev-secret-change-in-real-prod
+      SERVER_PORT: 8080
+    ports:
+      # Host 8081 avoids conflict with local EnterpriseDB/httpd on 8080
+      - "8081:8080"
+    networks:
+      - items-net
+
+volumes:
+  postgres_data:
+
+networks:
+  items-net:
+    driver: bridge

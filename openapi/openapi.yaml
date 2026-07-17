@@ -1,0 +1,95 @@
+openapi: 3.0.1
+info:
+  title: Items Service API
+  description: Enterprise microservice for items, users and reviews with rating analytics
+  version: v1
+servers:
+  - url: http://localhost:8080
+    description: Local / Docker
+paths:
+  /api/v1/items/titles:
+    get:
+      tags: [Items]
+      summary: Get item titles with average rating below threshold
+      parameters:
+        - name: rating
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            maximum: 5
+            example: 4.5
+      responses:
+        "200":
+          description: Titles retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example: ["Book A", "Book C", "Book E"]
+        "400":
+          description: Invalid rating parameter
+  /api/v1/items:
+    get:
+      tags: [Items]
+      summary: List items with pagination, sorting and dynamic filters
+    post:
+      tags: [Items]
+      summary: Create a new item
+  /api/v1/items/{id}:
+    get:
+      tags: [Items]
+      summary: Get item by id
+    put:
+      tags: [Items]
+      summary: Update an existing item
+    delete:
+      tags: [Items]
+      summary: Delete an item
+  /api/v1/users:
+    get:
+      tags: [Users]
+      summary: List users with pagination
+    post:
+      tags: [Users]
+      summary: Create a new user
+  /api/v1/users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by id
+    put:
+      tags: [Users]
+      summary: Update an existing user
+    delete:
+      tags: [Users]
+      summary: Delete a user
+  /api/v1/reviews:
+    get:
+      tags: [Reviews]
+      summary: List reviews filtered by item or user
+    post:
+      tags: [Reviews]
+      summary: Create a new review
+  /api/v1/reviews/{id}:
+    get:
+      tags: [Reviews]
+      summary: Get review by id
+    delete:
+      tags: [Reviews]
+      summary: Delete a review
+  /actuator/health:
+    get:
+      tags: [Ops]
+      summary: Health check
+  /actuator/info:
+    get:
+      tags: [Ops]
+      summary: Application info
+  /actuator/metrics:
+    get:
+      tags: [Ops]
+      summary: Metrics catalog
